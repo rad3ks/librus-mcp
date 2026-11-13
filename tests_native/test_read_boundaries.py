@@ -89,12 +89,9 @@ async def test_reference_backend_context_and_mark_read_guards_are_preflight_only
                     "account": "account",
                 }
                 # Why: missing consent must not hide binding failures (test_message_stdio too).
+                # Fork: no CONSENT_REQUIRED case here; without a consent
+                # requirement allow_mark_read=false opens the message.
                 for ref, consent, error in (
-                    (
-                        message,
-                        False,
-                        {"code": "CONSENT_REQUIRED", "requires": "allow_mark_read"},
-                    ),
                     (message | {"backend": "legacy"}, False, {"code": "INVALID_INPUT"}),
                     (message | {"backend": "legacy"}, True, {"code": "INVALID_INPUT"}),
                 ):

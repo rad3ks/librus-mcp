@@ -153,3 +153,16 @@ async def test_trimmed_schemas_keep_wall_times_and_the_facts_they_repeated():
     for name in ("get_grades", "get_grades_window"):
         assert "description" not in tools[name].output_schema["$defs"]["FormativeGrade"]
         assert "formative_id" in tools[name].description
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(("features", "count"), [(None, 31), ({"send_message": True}, 38)])
+async def test_hide_recipient_tools_applies_only_while_sending_is_off(monkeypatch, features, count):
+    """Fork: LIBRUS_MCP_HIDE_RECIPIENT_TOOLS=1 keeps the catalog under 30 tools."""
+    monkeypatch.setenv("LIBRUS_MCP_HIDE_RECIPIENT_TOOLS", "1")
+    data = config_data() | ({} if features is None else {"features": features})
+    names = {tool.name for tool in await create_server(AppConfig.model_validate(data)).list_tools()}
+    assert len(names) == count
+    recipients = {"get_recipient_types", "get_recipient_choices", "get_recipients"}
+    assert (recipients <= names) is (features is not None)
+    assert "get_remarks" in names

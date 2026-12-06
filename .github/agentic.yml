@@ -1,0 +1,5 @@
+# Agentic engineering process config for this repository.
+# Read by the process plugin's project-status.sh. Written by /init-repo.
+project:
+  owner: rad3ks
+  number: 1

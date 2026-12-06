@@ -1,0 +1,38 @@
+# Process checks of the agentic engineering process, written by /init-repo.
+# The scripts in scripts/agentic/ are copies of the process plugin's scripts.
+name: agentic
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  lesson-lines:
+    name: lesson-lines
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      # Every open change with a results.md.
+      - run: |
+          status=0
+          for dir in openspec/changes/*/; do
+            [ -d "$dir" ] || continue
+            [ "$(basename "$dir")" = archive ] && continue
+            [ -f "$dir/results.md" ] || continue
+            bash scripts/agentic/lesson-check.sh "$dir/results.md" || status=1
+          done
+          exit "$status"
+
+  up-to-date:
+    name: up-to-date
+    runs-on: ubuntu-latest
+    steps:
+      # The PR head, not the merge commit GitHub creates; full history for the ancestry check.
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+      - run: bash scripts/agentic/rebase-check.sh behind origin/main

@@ -43,7 +43,7 @@ from librus_mcp.send_tools import register_send_tools
 VERSIONS = {"mcp": __version__, "api": api_version}
 # Fork: bump when the tool catalog changes; clients such as Grok cache the
 # catalog by server name and version and do not refetch it otherwise.
-FORK_REVISION = 2
+FORK_REVISION = 3
 SERVER_VERSION = f"{__version__}+fork.{FORK_REVISION}"
 _OWN_PACKAGES = ("librus_python_api", "librus_mcp")
 # Why: opt-in, as it also prints the redacted page structure of a failure to stderr.
@@ -324,7 +324,10 @@ def create_server(
     )
     if config.features.send_message:
         register_send_tools(server)
-    if config.features.attachments:
+    # Fork: LIBRUS_MCP_HIDE_ATTACHMENT_TOOL=1 drops download_attachment, which saves files on the
+    # server's disk where a remote client such as Grok cannot read them.
+    hide_attachments = os.environ.get("LIBRUS_MCP_HIDE_ATTACHMENT_TOOL") == "1"
+    if config.features.attachments and not hide_attachments:
         register_attachment_tools(server)
     if config.features.notifications:
         register_notification_tools(server)

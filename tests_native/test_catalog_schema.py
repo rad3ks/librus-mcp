@@ -166,3 +166,18 @@ async def test_hide_recipient_tools_applies_only_while_sending_is_off(monkeypatc
     recipients = {"get_recipient_types", "get_recipient_choices", "get_recipients"}
     assert (recipients <= names) is (features is not None)
     assert "get_remarks" in names
+
+
+@pytest.mark.asyncio
+async def test_hide_attachment_tool_drops_only_download_attachment(monkeypatch):
+    """Fork: with both hide flags the Grok catalog stays at 30 tools."""
+    data = config_data()
+    before = {
+        tool.name for tool in await create_server(AppConfig.model_validate(data)).list_tools()
+    }
+    monkeypatch.setenv("LIBRUS_MCP_HIDE_ATTACHMENT_TOOL", "1")
+    after = {tool.name for tool in await create_server(AppConfig.model_validate(data)).list_tools()}
+    assert before - after == {"download_attachment"}
+    monkeypatch.setenv("LIBRUS_MCP_HIDE_RECIPIENT_TOOLS", "1")
+    grok = {tool.name for tool in await create_server(AppConfig.model_validate(data)).list_tools()}
+    assert len(grok) == 30

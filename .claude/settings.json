@@ -1,0 +1,14 @@
+{
+  "enabledPlugins": {
+    "agentic@agentic-engineering": true
+  },
+  "extraKnownMarketplaces": {
+    "agentic-engineering": {
+      "source": {
+        "source": "github",
+        "repo": "rad3ks/agentic-engineering-system"
+      },
+      "autoUpdate": true
+    }
+  }
+}
